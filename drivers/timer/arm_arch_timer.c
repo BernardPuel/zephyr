@@ -11,12 +11,17 @@
 #include <zephyr/arch/cpu.h>
 
 /*
- * Free-running 64-bit system counter plus an absolute compare register: a
+ * Free-running system counter plus an absolute compare register: a
  * COMPARE_ORDERED backend. Arming also unmasks the compare interrupt, which
  * the ISR masks in tickless mode.
+ *
+ * The architecture guarantees a system counter of 56 bits, not 64. On a
+ * narrower counter the compare wraps, so a deadline more than half of the
+ * counter range ahead reads as already passed: the interrupt then fires at
+ * once, and again every time it is rearmed. Declare the guaranteed width.
  */
 #define TIMER_CORE_BACKEND_COMPARE_ORDERED
-#define TIMER_CORE_COUNTER_WIDTH 64
+#define TIMER_CORE_COUNTER_WIDTH 56
 
 static inline uint64_t timer_driver_cycle_get(void)
 {
